@@ -41,14 +41,105 @@ const learning = (() => {
     [/e.health|электронное здравоохранение/i, 'Подумай, какие процессы здравоохранения можно поддерживать цифровыми средствами.', 'Электронное здравоохранение охватывает применение цифровых технологий для оказания и организации помощи, работы с медицинскими данными и обмена ими.']
   ];
   const types = {
-    TYPE_TASK_CHOICE_SINGLE: ['Один вариант', 'Найди вариант, который полностью отвечает на вопрос. Сравни похожие варианты по одному отличающемуся признаку.'],
-    TYPE_TASK_CHOICE_MULTIPLE: ['Несколько вариантов', 'Проверь каждый пункт отдельно. Отметь все пункты, которые подходят под формулировку.'],
-    TYPE_TASK_CHOICE_COLLATION: ['Сопоставление', 'Начни с самой очевидной пары. Для оставшихся сравни определения по назначению или отличительному признаку.'],
-    TYPE_TASK_CHOICE_ORDER: ['Порядок действий', 'Найди первый шаг и конечное действие. Между ними поставь шаги по тому, что должно быть готово к каждому из них.'],
-    TYPE_TASK_IMAGE_POINT: ['Выбор на изображении', 'Найди в вопросе, какой элемент требуется показать. Сверь его название, подпись или характерную форму, затем отметь точку.']
+    TYPE_TASK_CHOICE_SINGLE: 'Один вариант',
+    TYPE_TASK_CHOICE_MULTIPLE: 'Несколько вариантов',
+    TYPE_TASK_CHOICE_COLLATION: 'Сопоставление',
+    TYPE_TASK_CHOICE_ORDER: 'Порядок действий',
+    TYPE_TASK_IMAGE_POINT: 'Выбор на изображении'
   };
   const ruleFor = q => concepts.find(([pattern]) => pattern.test(q.text));
-  const formatFor = q => types[q.type] || ['Ответ с клавиатуры', 'Обрати внимание на требуемый формат. Сформулируй ответ кратко, а число введи без единиц, если их не просят.'];
+  const cloudCues = [
+    [/(?:infrastructure.as.a.service|^iaas\b|инфраструктура как сервис)/i, 'Провайдер даёт виртуальные машины и сеть. Операционную систему и приложения настраивает пользователь.'],
+    [/(?:platform.as.a.service|^paas\b|платформа как сервис)/i, 'У разработчика уже есть готовая среда для развёртывания своего приложения. Обслуживать операционную систему самому не нужно.'],
+    [/(?:software.as.a.service|^saas\b|программное обеспечение как сервис)/i, 'Пользователь открывает готовое приложение, например почту в браузере. Установкой и обновлением занимается провайдер.'],
+    [/(?:testing.as.a.service|^taas\b|тестирование как сервис)/i, 'Провайдер предоставляет удалённые инструменты и среду для проверки приложений.']
+  ];
+  const numericCues = [
+    [/колонтитул/i, 'Посмотри, сколько отдельных областей для повторяющихся записей есть сверху и снизу страницы.'],
+    [/в\s+\d+\s+байтах/i, 'Чтобы перевести число байтов в биты, умножь его на число бит в одном байте. В одном байте столько же бит, сколько ячеек в строке шахматной доски.'],
+    [/байт.*группа/is, 'В одном байте столько же бит, сколько ячеек в строке шахматной доски.'],
+    [/доверительн.*вероятност.*90 выборок/is, 'Подели число выборок с верной оценкой на общее число выборок и переведи дробь в проценты.'],
+    [/мало[йю] выборк/i, 'В этом курсе порог малой выборки выражается круглым двузначным числом. Вспомни границу между малой и большой выборкой.']
+  ];
+  const stopWords = new Set('или для что как при это где без все над под есть также только который которая которые можно должны через между каждый может такой таким такая такие'.split(' '));
+  const words = text => String(text).toLocaleLowerCase('ru').match(/[\p{L}\p{N}]+/gu) || [];
+
+  function answerFragment(answer, alternatives, question) {
+    const otherWords = new Set(alternatives.flatMap(words));
+    const promptWords = new Set(words(question));
+    const distinct = words(answer).filter(word => word.length >= 4 && !otherWords.has(word) && !stopWords.has(word));
+    const informative = distinct.filter(word => !promptWords.has(word));
+    if (words(answer).length > 1 && (informative.length >= 2 || distinct.length > 0)) {
+      return 'Ищи в формулировке такие слова: ' + [...new Set(informative.length ? informative : distinct)].slice(0, 2).map(word => '«' + word + '»').join(', ') + '.';
+    }
+    if (!words(answer).length) return 'В ответе используется знак, например один из операторов или символов в списке.';
+    const mask = String(answer).trim().replace(/[\p{L}\p{N}]+/gu, part => {
+      const chars = [...part];
+      return chars.map((char, i) => (i === 0 && chars.length > 1 ? char : '·')).join('');
+    });
+    if (/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(String(answer).trim())) return numericHint(String(answer));
+    return 'Начальные буквы и длина слов по ключу — ' + mask + '.';
+  }
+
+  function numericHint(answer) {
+    const value = Number(answer.trim().replace(',', '.'));
+    if (value === 0 || value === 1) return 'В ответе одна цифра. По ключу число ' + (value === 0 ? 'чётное.' : 'нечётное.');
+    if (!Number.isInteger(value)) return 'По ключу число находится между ' + Math.floor(value) + ' и ' + Math.ceil(value) + '.';
+    if (Math.abs(value) < 10) {
+      return 'По ключу это ' + (value % 2 === 0 ? 'чётное' : 'нечётное') + ' число ' + (value > 0 ? 'от ' + Math.max(1, value - 2) + ' до ' + Math.min(9, value + 2) : 'от ' + (value - 2) + ' до ' + Math.min(-1, value + 2)) + '.';
+    }
+    const step = Math.abs(value) >= 1000 ? 10 : 5;
+    return 'По ключу число находится в диапазоне от ' + (value - step) + ' до ' + (value + step) + ' включительно.';
+  }
+
+  function hintLines(q, image) {
+    if (q.left) {
+      return q.left.map(({text, match}) => {
+        const cloud = cloudCues.find(([pattern]) => pattern.test(text));
+        const alternatives = q.right.filter((_, i) => i !== Number(match));
+        return text + ' — ' + (cloud?.[1] || answerFragment(q.right[match], alternatives, text));
+      });
+    }
+    const concept = ruleFor(q);
+    if (q.items) {
+      const first = [...q.items].sort((a,b) => a.order - b.order)[0];
+      return [concept?.[1], 'Для первого шага: ' + answerFragment(first.text, q.items.filter(item => item !== first).map(item => item.text), q.text)].filter(Boolean);
+    }
+    if (q.imageId) {
+      if (!image?.naturalWidth) return ['Загружаю изображение, чтобы указать, в какой его части искать.'];
+      const locations = q.regions.map(region => {
+        const points = [...region.matchAll(/\((-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\)/g)];
+        const axis = (index, size) => {
+          const values = points.map(point => Number(point[index]));
+          return Math.max(0, Math.min(2, Math.floor(3 * (Math.min(...values) + Math.max(...values)) / 2 / size)));
+        };
+        return ['сверху', 'на средней высоте', 'снизу'][axis(2,image.naturalHeight)] + ', ' + ['в левой части', 'по центру', 'в правой части'][axis(1,image.naturalWidth)];
+      });
+      return ['Ищи нужную область ' + [...new Set(locations)].join(' или ') + '.'];
+    }
+    if (q.options) {
+      const correct = q.options.filter(option => option.correct);
+      const incorrect = q.options.filter(option => !option.correct);
+      const answer = correct[0].text;
+      const lines = [concept?.[1]].filter(Boolean);
+      if (q.type === 'TYPE_TASK_CHOICE_MULTIPLE' && incorrect.length) lines.push('Подходящих вариантов — ' + correct.length + ' из ' + q.options.length + '.');
+      if (concept && words(answer).join('').length < 4) return lines;
+      if (incorrect.length >= 2 && words(answer).join('').length < 4) {
+        lines.push('Можно исключить вариант «' + incorrect[0].text + '».');
+      } else {
+        const prefix = correct.length > 1 ? 'Для одного из подходящих вариантов. ' : '';
+        lines.push(prefix + answerFragment(answer, incorrect.map(option => option.text), q.text));
+      }
+      return lines;
+    }
+    const answer = String([].concat(q.answer)[0]);
+    if (q.type === 'TYPE_TASK_ENTER_NUM') {
+      const cue = numericCues.find(([pattern]) => pattern.test(q.text));
+      if (cue) return [cue[1]];
+      if (Number.isFinite(Number(answer.replace(',', '.')))) return [numericHint(answer)];
+    }
+    return [concept?.[1] || answerFragment(answer, [], q.text)];
+  }
   function element(tag, value, className) {
     const node = document.createElement(tag);
     if (value) node.textContent = value;
@@ -56,11 +147,16 @@ const learning = (() => {
     return node;
   }
   function addHint(q, feedback, taskExtra) {
-    const label = element('span', formatFor(q)[0], 'task-kind');
+    const label = element('span', types[q.type] || 'Ответ с клавиатуры', 'task-kind');
     document.getElementById('question-text').prepend(label);
     feedback.parentElement.querySelector('.study-hint')?.remove();
     const details = element('details', '', 'study-hint');
-    details.append(element('summary', 'Показать подсказку'), element('p', ruleFor(q)?.[1] || formatFor(q)[1]));
+    const content = element('div');
+    const image = taskExtra.querySelector('#task-image');
+    const renderHint = () => content.replaceChildren(...hintLines(q, image).map(line => element('p', line)));
+    renderHint();
+    image?.addEventListener('load', renderHint, {once:true});
+    details.append(element('summary', 'Показать подсказку'), content);
     feedback.before(details);
     if (q.type === 'TYPE_TASK_CHOICE_ORDER') {
       const instruction = taskExtra.querySelector('.order-hint');
