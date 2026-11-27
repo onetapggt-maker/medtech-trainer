@@ -75,3 +75,36 @@ footer{max-width:1120px;margin:35px auto 10px;color:var(--muted);font-size:.9rem
 a{color:#4c31c6;text-underline-offset:3px}
 @media(max-width:650px){.motion-art{right:-10%;opacity:.38;width:42vw}.hero-copy p{max-width:27rem}#header{min-height:235px}.order-item:has(.order-tools){grid-template-columns:auto 1fr}.order-tools{grid-column:2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Motion on the title screen and during practice */
+#header::before{content:"";position:absolute;z-index:-1;inset:-30%;background:radial-gradient(ellipse at 80% 35%,#aa95ff60,transparent 32%),radial-gradient(ellipse at 24% 65%,#69f7fc70,transparent 36%);animation:hero-drift 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes hero-drift{from{transform:translate(-8%,4%) scale(.92)}to{transform:translate(9%,-6%) scale(1.12)}}
+.motion-art b{animation:neon-pulse 3.5s ease-in-out infinite}
+@keyframes neon-pulse{0%,100%{transform:scale(.92);filter:drop-shadow(0 0 5px #7b5aff)}50%{transform:scale(1.06);filter:drop-shadow(0 0 16px #39def3)}}
+#menu button{animation:arrive .36s var(--card-delay,0ms) ease-out both}
+#menu button:hover{border-color:#9d89f9;background:#faf8ff}
+.answers li:has(input){transition:background-color .2s,border-color .2s,box-shadow .2s}
+.answers li:has(input:checked){box-shadow:0 0 0 2px #7453ee25}
+.study-review{position:relative;overflow:hidden}
+.study-review::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#fff9 50%,transparent 65%);animation:review-shine .7s ease-out both}
+@keyframes review-shine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.practicing #header::before{animation:none}
+
+.quick-poll{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1120px;margin:0 auto 18px;padding:10px 17px;border:1px solid #d4ccf8;border-radius:18px;background:linear-gradient(110deg,#fff 35%,#f3edff 68%,#e3fbff);box-shadow:0 8px 25px #5b40d90e;animation:arrive .36s .12s ease-out both}
+body:has(#menu.hidden) .quick-poll,.practicing .quick-poll{display:none}
+.quick-poll h2{font-size:1.06rem;margin:0}
+.poll-actions{display:flex;align-items:center;gap:6px}
+#poll-yes,#poll-back{margin:0;color:white;border:1px solid #5235d1;background:linear-gradient(115deg,#5235d1,#6444ed);box-shadow:0 6px 18px #6543ed32}
+#poll-yes{transform:none;min-width:58px}
+.poll-lane{position:relative;width:clamp(154px,22vw,225px);height:70px}
+#poll-no{position:absolute;top:4px;left:4px;margin:0;opacity:1;pointer-events:none;min-width:62px;min-height:36px;padding:7px 12px;color:#4828b8;border-color:#d7caff;transform:translate(var(--dodge-x,0px),var(--dodge-y,12px));transition:transform 150ms cubic-bezier(.2,.82,.28,1);background:#fff}
+#poll-result{max-width:min(440px,calc(100vw - 32px));width:100%;text-align:center;padding:clamp(22px,5vw,42px);border:1px solid #cdbafa;border-radius:26px;color:var(--ink);background:linear-gradient(135deg,#fff,#f1ecff 65%,#dafaff);box-shadow:0 24px 85px #4036a971}
+#poll-result[open]{animation:poll-pop .34s cubic-bezier(.2,.8,.2,1.08) both}
+#poll-result::backdrop{background:#21165066;backdrop-filter:blur(6px)}
+#poll-result h2{font-size:clamp(1.55rem,5vw,2.25rem);margin:.2em 0 .65em}
+.poll-celebration{position:relative;color:#6141e7;line-height:1.1;font-size:3.5rem;text-shadow:0 0 18px #8acaff;animation:neon-pulse 2.8s .15s ease-in-out infinite}
+.poll-celebration::before,.poll-celebration::after{content:"✧";position:absolute;color:#067f9c;font-size:1.5rem;left:calc(50% - 53px);top:-6px;animation:spark 1.5s ease-out both}
+.poll-celebration::after{left:calc(50% + 30px);top:22px;animation-delay:.12s;color:#6f43ce}
+@keyframes poll-pop{from{opacity:0;transform:translateY(15px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes spark{0%{opacity:0;transform:scale(.4) rotate(-20deg)}30%{opacity:1;transform:scale(1.25) rotate(15deg)}100%{opacity:.85;transform:scale(1) rotate(30deg)}}
+@media(prefers-reduced-motion:reduce){#header::before,.motion-art b,#menu button,.study-review::before,.quick-poll,#poll-no,#poll-result[open],.poll-celebration,.poll-celebration::before,.poll-celebration::after{animation:none!important;transition:none!important}}
