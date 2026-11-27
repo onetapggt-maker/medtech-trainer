@@ -5,18 +5,67 @@
   const dialogSlot = document.getElementById('promo-dialog-slot');
   const open = document.getElementById('promo-open');
   const card = resultSlot.querySelector('.result-promo');
-  const video = card.querySelector('video');
+  const preview = card.querySelector('.promo-video');
+  const video = preview.querySelector('video');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const visibleFraction = 0.5;
+  let inView = false;
+  let mostlyVisible = false;
+  let playbackPreference = null;
+
+  function syncPlayback() {
+    const shouldPlay = !document.hidden && (playbackPreference ?? !reducedMotion.matches)
+      && (playbackPreference === true ? inView : mostlyVisible);
+    if (!shouldPlay) {
+      video.pause();
+    } else if (video.paused && !video.ended) {
+      video.play().catch(() => updatePreviewLabel());
+    }
+  }
+
+  function updatePreviewLabel() {
+    preview.setAttribute('aria-label', video.paused || video.ended
+      ? 'Воспроизвести видео профиля Telegram'
+      : 'Приостановить видео профиля Telegram');
+  }
+
+  const visibility = new IntersectionObserver(([entry]) => {
+    const wasMostlyVisible = mostlyVisible;
+    inView = entry.isIntersecting;
+    mostlyVisible = inView && entry.intersectionRatio >= visibleFraction;
+    if (mostlyVisible && !wasMostlyVisible && video.ended) video.currentTime = 0;
+    syncPlayback();
+  }, {threshold: [0, visibleFraction]});
+  visibility.observe(preview);
+
+  preview.addEventListener('click', () => {
+    playbackPreference = video.paused || video.ended;
+    if (playbackPreference && video.ended) video.currentTime = 0;
+    syncPlayback();
+  });
+  ['play', 'pause', 'ended'].forEach(event => video.addEventListener(event, updatePreviewLabel));
+  document.addEventListener('visibilitychange', syncPlayback);
+  reducedMotion.addEventListener('change', syncPlayback);
+
+  function resetVisibility() {
+    inView = false;
+    mostlyVisible = false;
+    video.pause();
+    visibility.unobserve(preview);
+    visibility.observe(preview);
+  }
 
   open.addEventListener('click', () => {
     if (dialog.open) return;
     dialogSlot.append(card);
     dialog.scrollTop = 0;
     dialog.showModal();
+    resetVisibility();
   });
   function closePromo() {
-    video.pause();
     dialog.close();
     resultSlot.append(card);
+    resetVisibility();
   }
   document.getElementById('promo-close').addEventListener('click', closePromo);
   dialog.addEventListener('cancel', event => {
@@ -25,6 +74,6 @@
   });
 
   new MutationObserver(() => {
-    if (card.parentElement === resultSlot && result.classList.contains('hidden')) video.pause();
+    if (card.parentElement === resultSlot && result.classList.contains('hidden')) resetVisibility();
   }).observe(result, {attributes:true, attributeFilter:['class']});
 })();

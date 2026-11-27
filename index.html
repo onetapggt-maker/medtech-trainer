@@ -183,7 +183,7 @@
 
 
 </style>
-<link rel="stylesheet" href="trainer.css?v=6">
+<link rel="stylesheet" href="trainer.css?v=7">
 </head>
 <body>
     <!-- Fixed header container defined in style -->
@@ -296,9 +296,11 @@
         </div>
         <figure class="promo-preview">
             <figcaption>Как выглядит мой Telegram</figcaption>
-            <video controls playsinline muted preload="none" width="574" height="386" poster="telegram-poster.webp" aria-label="Видеозапись профиля Telegram">
-                <source src="telegram-preview.mp4" type="video/mp4">
-            </video>
+            <button class="promo-video" type="button" aria-label="Воспроизвести видео профиля Telegram">
+                <video playsinline muted preload="none" width="574" height="386" poster="telegram-poster.webp" aria-hidden="true">
+                    <source src="telegram-preview.mp4" type="video/mp4">
+                </video>
+            </button>
         </figure>
         <a class="promo-contact" href="https://t.me/hygeist" target="_blank" rel="noopener noreferrer">Перейти в Telegram · @hygeist</a>
     </aside>
@@ -829,7 +831,7 @@ finalSubmenuMenuButton.addEventListener('click', resetMenu);
     <div class="promo-dialog-bar"><button id="promo-close" type="button" autofocus>Закрыть</button></div>
     <div id="promo-dialog-slot"></div>
 </dialog>
-<script src="promo.js?v=1"></script>
+<script src="promo.js?v=2"></script>
 <script src="poll.js?v=2"></script>
 <script src="intro.js?v=1"></script>
 </body>

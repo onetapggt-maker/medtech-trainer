@@ -181,6 +181,8 @@ body:has(#menu.hidden) .quick-poll,.practicing .quick-poll{display:none}
 .promo-dialog-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:7px 3px;background:#f9f7ff}
 #promo-close{margin:0;min-height:42px}
 #promo-dialog .result-promo{margin-top:0}
-.promo-preview{margin:0 0 14px;padding:10px;border-radius:13px;border:1px solid #ded5f7;background:#fff}
-.promo-preview figcaption{font-weight:700;margin:0 0 8px}
-.promo-preview video{display:block;width:100%;height:auto;max-height:min(52vh,360px);border-radius:9px;background:#171837;object-fit:contain}
+.promo-preview{margin:0 0 17px}
+.promo-preview figcaption{margin:0 0 8px;color:var(--muted);font-size:.9rem;font-weight:650}
+.promo-preview .promo-video{display:block;width:min(100%,540px);min-height:0;padding:0;margin:0;overflow:hidden;border:1px solid #ab95e5;border-radius:16px;background:#854760;box-shadow:0 12px 30px #47318525,0 0 0 3px #ffffff9c}
+.promo-preview .promo-video:hover{transform:none;box-shadow:0 12px 30px #47318525,0 0 0 3px #ffffff9c}
+.promo-preview video{display:block;width:100%;height:auto;aspect-ratio:574/386;object-fit:cover}
