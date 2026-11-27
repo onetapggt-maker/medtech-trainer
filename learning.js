@@ -55,7 +55,7 @@ const learning = (() => {
     if (className) node.className = className;
     return node;
   }
-  function addHint(q, feedback, taskExtra, answers) {
+  function addHint(q, feedback, taskExtra) {
     const label = element('span', formatFor(q)[0], 'task-kind');
     document.getElementById('question-text').prepend(label);
     feedback.parentElement.querySelector('.study-hint')?.remove();
@@ -66,11 +66,6 @@ const learning = (() => {
       const instruction = taskExtra.querySelector('.order-hint');
       if (instruction) instruction.textContent = 'Перетащи пункт или перемести его кнопками «Выше» и «Ниже».';
     }
-    answers.querySelectorAll('.match-row select').forEach((select, index) => {
-      select.setAttribute('aria-label', q.left[index].text);
-      select.prepend(new Option('Выбери соответствие', ''));
-      select.value = '';
-    });
     taskExtra.querySelector('#text-answer')?.setAttribute('aria-label', 'Твой ответ');
   }
   function addReview(q, target, correct, drawImage) {
