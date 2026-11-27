@@ -1,4 +1,20 @@
 (() => {
+  document.getElementById('header').insertAdjacentHTML('afterend', `
+    <section class="quick-poll" aria-labelledby="quick-poll-title">
+        <h2 id="quick-poll-title">Кирилл — легенда?</h2>
+        <div class="poll-actions">
+            <button type="button" id="poll-yes">Да</button>
+            <div class="poll-lane">
+                <button type="button" id="poll-no" disabled>Нет</button>
+            </div>
+        </div>
+    </section>
+    <dialog id="poll-result" aria-labelledby="poll-result-title">
+        <div class="poll-celebration" aria-hidden="true">✦</div>
+        <h2 id="poll-result-title">Ты абсолютно прав!</h2>
+        <button type="button" id="poll-back" autofocus>На титульный лист</button>
+    </dialog>
+  `);
   const panel = document.querySelector('.quick-poll');
   const lane = panel.querySelector('.poll-lane');
   const yes = document.getElementById('poll-yes');
