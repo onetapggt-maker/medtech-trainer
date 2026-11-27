@@ -1,7 +1,7 @@
 (() => {
   document.getElementById('header').insertAdjacentHTML('afterend', `
     <section class="quick-poll" aria-labelledby="quick-poll-title">
-        <h2 id="quick-poll-title">Кирилл — легенда?</h2>
+        <h2 id="quick-poll-title">Кирилл пидор?</h2>
         <div class="poll-actions">
             <button type="button" id="poll-yes">Да</button>
             <div class="poll-lane">
