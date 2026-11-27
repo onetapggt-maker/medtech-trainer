@@ -6,6 +6,7 @@
   const open = document.getElementById('promo-open');
   const card = resultSlot.querySelector('.result-promo');
   const preview = card.querySelector('.promo-video');
+  const previewStage = preview.closest('.promo-preview');
   const video = preview.querySelector('video');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const visibleFraction = 0.5;
@@ -14,7 +15,9 @@
   let playbackPreference = null;
 
   function syncPlayback() {
-    const shouldPlay = !document.hidden && (playbackPreference ?? !reducedMotion.matches)
+    const revealing = previewStage.getAnimations().some(animation =>
+      animation.animationName === 'promo-reveal' && animation.playState === 'running');
+    const shouldPlay = !revealing && !document.hidden && (playbackPreference ?? !reducedMotion.matches)
       && (playbackPreference === true ? inView : mostlyVisible);
     if (!shouldPlay) {
       video.pause();
@@ -44,6 +47,9 @@
     syncPlayback();
   });
   ['play', 'pause', 'ended'].forEach(event => video.addEventListener(event, updatePreviewLabel));
+  previewStage.addEventListener('animationend', event => {
+    if (event.target === previewStage && event.animationName === 'promo-reveal') syncPlayback();
+  });
   document.addEventListener('visibilitychange', syncPlayback);
   reducedMotion.addEventListener('change', syncPlayback);
 

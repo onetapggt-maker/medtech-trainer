@@ -183,7 +183,7 @@
 
 
 </style>
-<link rel="stylesheet" href="trainer.css?v=7">
+<link rel="stylesheet" href="trainer.css?v=8">
 </head>
 <body>
     <!-- Fixed header container defined in style -->
@@ -267,12 +267,12 @@
     <div id="result-promo-slot">
     <aside class="result-promo" aria-labelledby="result-promo-title">
         <div class="promo-header">
-            <div class="promo-lead">
+            <div class="promo-lead promo-stage">
                 <span class="promo-label">Реклама · Разработка сайтов</span>
                 <h3 id="result-promo-title">Сделаю сайт любой сложности под ключ</h3>
                 <p>Есть идея или нужно обновить существующий сайт? Обсудим задачу, сделаем дизайн, разработаем сайт и запустим его на вашем домене.</p>
             </div>
-            <div class="promo-visual" aria-hidden="true">
+            <div class="promo-visual promo-stage" aria-hidden="true">
                 <div class="promo-orbit"></div>
                 <div class="promo-window"><i></i><i></i><i></i><b></b><b></b></div>
                 <span class="promo-badge promo-badge-crm">CRM</span>
@@ -281,28 +281,27 @@
             </div>
         </div>
         <div class="promo-services">
-            <div class="promo-service">
+            <div class="promo-service promo-stage">
                 <h4>Сайт под вашу задачу</h4>
                 <p>Лендинг, портфолио, интернет-магазин, личный кабинет, внутренний портал или сервис по вашей идее.</p>
             </div>
-            <div class="promo-service">
+            <div class="promo-service promo-stage">
                 <h4>CRM и базы данных</h4>
                 <p>При необходимости подключим CRM для заявок и клиентов. Настроим базу данных для заказов, каталога или аккаунтов, добавим оплату и уведомления.</p>
             </div>
-            <div class="promo-service">
+            <div class="promo-service promo-stage">
                 <h4>От дизайна до запуска</h4>
                 <p>Адаптируем сайт под телефон и компьютер, проверим формы и интеграции, настроим домен и хостинг.</p>
             </div>
         </div>
-        <figure class="promo-preview">
-            <figcaption>Как выглядит мой Telegram</figcaption>
+        <figure class="promo-preview promo-stage">
             <button class="promo-video" type="button" aria-label="Воспроизвести видео профиля Telegram">
                 <video playsinline muted preload="none" width="574" height="386" poster="telegram-poster.webp" aria-hidden="true">
                     <source src="telegram-preview.mp4" type="video/mp4">
                 </video>
             </button>
         </figure>
-        <a class="promo-contact" href="https://t.me/hygeist" target="_blank" rel="noopener noreferrer">Перейти в Telegram · @hygeist</a>
+        <a class="promo-contact promo-stage" href="https://t.me/hygeist" target="_blank" rel="noopener noreferrer">Перейти в Telegram · @hygeist</a>
     </aside>
     </div>
 </div>
@@ -831,7 +830,7 @@ finalSubmenuMenuButton.addEventListener('click', resetMenu);
     <div class="promo-dialog-bar"><button id="promo-close" type="button" autofocus>Закрыть</button></div>
     <div id="promo-dialog-slot"></div>
 </dialog>
-<script src="promo.js?v=2"></script>
+<script src="promo.js?v=3"></script>
 <script src="poll.js?v=2"></script>
 <script src="intro.js?v=1"></script>
 </body>
