@@ -183,7 +183,7 @@
 
 
 </style>
-<link rel="stylesheet" href="trainer.css?v=3">
+<link rel="stylesheet" href="trainer.css?v=4">
 </head>
 <body>
     <!-- Fixed header container defined in style -->
@@ -761,6 +761,31 @@ finalAnswersButton.addEventListener('click', () => showFinalAnswers(finalQuestio
 finalSubmenuMenuButton.addEventListener('click', resetMenu);
 </script>
 <footer>Банк заданий подготовил Артём, группа 204. <a href="https://olmer711.github.io/SGMU/inf_tec_trainer.html">Исходный тренажёр СГМУ</a></footer>
+<dialog id="trainer-intro" aria-labelledby="intro-title">
+    <div class="intro-top">
+        <p id="intro-title">Знакомство с тренажёром</p>
+        <button type="button" id="intro-skip" autofocus>Пропустить</button>
+    </div>
+    <div class="intro-stage" aria-live="polite" aria-atomic="true">
+        <section class="intro-scene" data-scene="purpose">
+            <div class="intro-art intro-art-orbit" aria-hidden="true"><i></i><i></i><b>+</b></div>
+            <h2>Подготовься к зачёту по мединформатике</h2>
+            <p>Тренажёр по информационным технологиям в медицине помогает повторить темы курса и проверить знания на заданиях.</p>
+        </section>
+        <section class="intro-scene" data-scene="topics" hidden>
+            <div class="intro-art intro-art-topics" aria-hidden="true"><span>Excel</span><span>МИС</span><span>ЭМК</span></div>
+            <h2>От таблиц до медицинских систем</h2>
+            <p>Повтори Word и Excel, работу с данными и защиту информации. Разберись, как устроены медицинские системы и электронные карты.</p>
+        </section>
+        <section class="intro-scene" data-scene="practice" hidden>
+            <div class="intro-art intro-art-practice" aria-hidden="true"><span>?</span><span>✓</span><span>✦</span></div>
+            <h2>Решай и разбирай ответы</h2>
+            <p>Открывай подсказку, если застрял. После проверки смотри разбор, а в конце попробуй итоговый тест.</p>
+        </section>
+    </div>
+    <div class="intro-progress" aria-hidden="true"><i></i><i></i><i></i></div>
+</dialog>
 <script src="poll.js?v=2"></script>
+<script src="intro.js?v=1"></script>
 </body>
 </html>
