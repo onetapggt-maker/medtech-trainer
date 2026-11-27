@@ -171,3 +171,16 @@ body:has(#menu.hidden) .quick-poll,.practicing .quick-poll{display:none}
 @keyframes promo-badge-in{from{opacity:0;transform:translateY(8px) scale(.8)}to{opacity:1;transform:none}}
 @media(max-width:560px){.promo-header{grid-template-columns:1fr}.promo-visual{width:min(100%,220px);justify-self:center;height:112px}.promo-services{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.result-promo,.result-promo::before,.promo-window,.promo-orbit,.promo-badge,.promo-spark,.promo-service,.promo-contact{animation:none!important}}
+
+/* The same offer can be opened from the title screen. */
+#final-test-launcher-wrap{gap:10px;flex-wrap:wrap;align-items:center}
+#promo-open{margin:0;background:#fff;color:#4b27b3;border:1px solid #bfa9f7;box-shadow:0 6px 16px #6543ed21;letter-spacing:.04em}
+#promo-open:hover{background:#f1eaff}
+#promo-dialog{width:min(900px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);border:1px solid #d6c8fc;border-radius:23px;padding:0 12px 12px;color:var(--ink);background:#f9f7ff;box-shadow:0 24px 90px #2c1d666f;overscroll-behavior:contain}
+#promo-dialog::backdrop{background:#24175178;backdrop-filter:blur(6px)}
+.promo-dialog-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:7px 3px;background:#f9f7ff}
+#promo-close{margin:0;min-height:42px}
+#promo-dialog .result-promo{margin-top:0}
+.promo-preview{margin:0 0 14px;padding:10px;border-radius:13px;border:1px solid #ded5f7;background:#fff}
+.promo-preview figcaption{font-weight:700;margin:0 0 8px}
+.promo-preview video{display:block;width:100%;height:auto;max-height:min(52vh,360px);border-radius:9px;background:#171837;object-fit:contain}
